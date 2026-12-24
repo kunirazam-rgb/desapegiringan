@@ -4580,4 +4580,14 @@ const kosong=()=>{u.value='';pw.value=''};
 new IntersectionObserver(kosong).observe(u);
 addEventListener('pageshow',kosong);addEventListener('pagehide',kosong)})();
 </script>
+<script>
+/* menu mengikuti kolom "akses" di sheet Akun */
+(()=>{let a;try{a=JSON.parse(sessionStorage.getItem('pgData')).akses}catch(e){}
+if(!sessionStorage.getItem('pgToken')||!a||a.includes('semua'))return;
+const M={surat:['Pelayanan Surat','Administrasi Persuratan'],inventaris:['Inventaris & Aset'],program:['Program Desa'],penduduk:['Data Kependudukan'],keuangan:['Keuangan dan APBDes'],perangkat:['Manajemen Perangkat'],pengaduan:['Pengaduan Masyarakat'],pembangunan:['Pembangunan Desa'],bansos:['Bantuan Sosial'],pengaturan:['Pengaturan']};
+const tutup=Object.keys(M).filter(k=>!a.includes(k)).flatMap(k=>M[k]);
+const rapi=()=>document.querySelectorAll('#nav a').forEach(x=>{if(tutup.includes(x.textContent.replace(/[›>0-9]/g,'').trim())){x.style.setProperty('display','none','important');const n=x.nextElementSibling;if(n&&n.tagName!=='A')n.style.setProperty('display','none','important')}});
+rapi();addEventListener('load',rapi);
+addEventListener('click',e=>{const x=e.target.closest('a,button,.qm');if(x&&tutup.includes(x.textContent.trim())){e.preventDefault();e.stopImmediatePropagation();alert('Akun ini tidak punya akses menu tersebut.')}},true)})();
+</script>
 </body></html>
