@@ -2171,7 +2171,7 @@ window._dp={open,showPenduduk,showKK};const cards=$('stats').children;
 /* ===== INFOGRAFIS DESA (data demo) ===== */
 (function(){
 const fmt=n=>n.toLocaleString('id-ID');
-const L=LAKI[LAKI.length-1],P=PEREMPUAN[PEREMPUAN.length-1],T=L+P,KKT=um('KK',3490);
+const PB=(PUB.Penduduk_Bulan||[]).slice(-1)[0],L=PB?angka(PB[1]):2931,P=PB?angka(PB[2]):2911,T=L+P,KKT=um('KK',3490);
 const css=`
 #infografis{margin-top:14px;scroll-margin-top:10px}
 .ig-fig svg{animation:igbob 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 4px #0b2a6b33)}.ig-fig:last-child svg{animation-delay:-1.6s}@keyframes igbob{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.ig-fig svg{animation:none}}
