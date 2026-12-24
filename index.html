@@ -4491,4 +4491,16 @@ body.mbpd #bpdKontak{display:block;margin:12px;padding:12px;border-radius:12px;b
  new MutationObserver(kontak).observe(document.getElementById('v-lmb'),{childList:true});
 })();
 </script>
+<style>/* akun desa/admin: sembunyikan panel lembaga */
+body.adm:not(.mbpd) #nav a[data-premium="BPD"],
+body.adm:not(.mbpd) #nav a[data-premium="BPD"]+:not(a),
+body.adm:not(.mbpd) #nav a[data-premium="PKK"],
+body.adm:not(.mbpd) #nav a[data-premium="PKK"]+:not(a),
+body.adm:not(.mbpd) #nav a[data-premium="BUMDes"],
+body.adm:not(.mbpd) #nav a[data-premium="BUMDes"]+:not(a),
+body.adm:not(.mbpd) #nav a[data-premium="MUI"],
+body.adm:not(.mbpd) #nav a[data-premium="MUI"]+:not(a),
+body.adm:not(.mbpd) #nav a[data-premium="Pertanahan"],
+body.adm:not(.mbpd) #nav a[data-premium="Pertanahan"]+:not(a){display:none!important}
+</style>
 </body></html>
