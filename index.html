@@ -3115,6 +3115,7 @@ const SURAT_URL='';
 const K='pg_surat_ajuan',KD='pg_surat_kades',g=id=>document.getElementById(id);
 const sapi=async q=>(await fetch(SURAT_URL,{method:'POST',body:JSON.stringify(q)})).json();
 const JENIS=['SKTM','SKCK','Kematian','Kelahiran','Keterangan Beda Nama','Ahli Waris','Domisili'];
+(PUB.Jenis_Surat||[]).forEach(r=>{if(!JENIS.includes(r[0]))JENIS.push(r[0])});
 const FULL={SKTM:'SURAT KETERANGAN TIDAK MAMPU (SKTM)',SKCK:'SURAT PENGANTAR SKCK',Kematian:'SURAT KETERANGAN KEMATIAN',Kelahiran:'SURAT KETERANGAN KELAHIRAN','Keterangan Beda Nama':'SURAT KETERANGAN BEDA NAMA','Ahli Waris':'SURAT KETERANGAN AHLI WARIS',Domisili:'SURAT KETERANGAN DOMISILI'};
 const KET={SKTM:'Keperluan surat',SKCK:'Keperluan SKCK',Kematian:'Tgl, tempat & sebab meninggal',Kelahiran:'Nama bayi, tgl/tempat lahir, orang tua','Keterangan Beda Nama':'Nama lain pada dokumen lain','Ahli Waris':'Nama pewaris & ahli waris lain',Domisili:'Alamat domisili & lama tinggal'};
 const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -4519,4 +4520,64 @@ body.adm:not(.mbpd) #nav a[data-premium="MUI"]+:not(a),
 body.adm:not(.mbpd) #nav a[data-premium="Pertanahan"],
 body.adm:not(.mbpd) #nav a[data-premium="Pertanahan"]+:not(a){display:none!important}
 </style>
+<style>#pe{position:fixed;inset:0;z-index:99999;background:#fff;color:#122;padding:12px;overflow:auto}#pe table{border-collapse:collapse;min-width:1250px}#pe td,#pe th{border:1px solid #ccd;padding:2px;font-size:12px}#pe input,#pe select{border:0;width:100%;padding:5px}#pe>input{border:1px solid #ccd;margin:4px 0;display:block;max-width:420px}#pe button,#pe-b,.pe-t{padding:8px 14px;border:0;border-radius:8px;background:#1565ff;color:#fff;margin:4px;cursor:pointer}</style>
+<script>
+(()=>{const H=['Bidang (1-5)','Kegiatan','Mulai','Selesai','Anggaran (jt)','Realisasi (jt)','Progres %','Status','Pelaksana','Lokasi','Sumber dana'];
+const buat=(t,p,x)=>{const e=document.createElement(t);if(x)e.textContent=x;p.appendChild(e);return e};
+async function buka(){let lama;try{lama=(await(await fetch(API_URL+'?publik=1')).json()).data.Program_Desa}catch(e){}
+if(!lama)return alert('Gagal memuat Program_Desa. Cek internet, setup, dan deploy versi baru.');
+const o=buat('div',document.body);o.id='pe';buat('h3',o,'Edit Program Desa');
+const t=buat('table',o),h=buat('tr',t);H.concat('').forEach(x=>buat('th',h,x));
+const baris=r=>{const tr=buat('tr',t);H.forEach((n,i)=>{const td=buat('td',tr),opt=i===0?['1','2','3','4','5']:i===7?['Selesai','Berjalan','Akan Dilaksanakan']:null,el=buat(opt?'select':'input',td);if(opt)opt.forEach(v=>buat('option',el,v));el.value=r[i]??'';if(i===1)td.style.minWidth='280px'});buat('button',buat('td',tr),'Hapus').onclick=()=>{if(tr.dataset.y)tr.remove();else{tr.dataset.y=1;tr.lastChild.firstChild.textContent='Yakin?'}}};
+lama.forEach(baris);
+buat('button',o,'+ Tambah program').onclick=()=>{baris(['1','','1','12','0','0','0','Akan Dilaksanakan']);o.scrollTop=o.scrollHeight};
+const s=buat('button',o,'Simpan');buat('button',o,'Batal').onclick=()=>o.remove();
+s.onclick=async()=>{const rows=[...t.rows].slice(1).map(tr=>[...tr.querySelectorAll('input,select')].map(e=>e.value.trim())).filter(r=>r[1]);s.disabled=true;s.textContent='Menyimpan…';
+try{const j=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({aksi:'simpanProgram',token:sessionStorage.getItem('pgToken'),baris:rows,lama:lama})})).json();
+if(!j.ok)throw new Error(j.pesan);localStorage.setItem('pg_publik',JSON.stringify(j.data));location.reload()}catch(e){alert('Belum tersimpan: '+e.message);s.disabled=false;s.textContent='Simpan'}}}
+const v=document.getElementById('v-prog');if(!v)return;
+const pasang=()=>{if(document.getElementById('pe-b')||!API_URL||!sessionStorage.getItem('pgToken'))return;const b=document.createElement('button');b.id='pe-b';b.textContent='✏️ Edit Program';b.onclick=buka;v.prepend(b)};
+new MutationObserver(pasang).observe(v,{childList:true,attributes:true});pasang()})();
+</script>
+<script>
+(()=>{if(!API_URL)return;
+const el=(t,p,x)=>{const e=document.createElement(t);if(x)e.textContent=x;p.appendChild(e);return e};
+const tok=()=>sessionStorage.getItem('pgToken');
+const api=async o=>{const j=await(await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({token:tok()},o))})).json();if(!j.ok)throw new Error(j.pesan);return j};
+const layar=judul=>{const o=el('div',document.body);o.id='pe';el('h3',o,judul);el('button',o,'Tutup').onclick=()=>o.remove();return o};
+const tombol=(vid,id,teks,fn)=>{const v=document.getElementById(vid);if(!v)return;const p=()=>{if(!tok()||document.getElementById(id))return;const b=document.createElement('button');b.id=id;b.className='pe-t';b.textContent=teks;b.onclick=()=>fn().catch(e=>alert(e.message));v.prepend(b)};new MutationObserver(p).observe(v,{childList:true,attributes:true});p()};
+
+async function penduduk(){const d=(await api({aksi:'muat'})).data,data=d.tabel.Penduduk,K=['nik','nama','jk','tp','lhr','rw','rt','pk','kk'],ubah=new Set();
+const o=layar('Edit Data Penduduk'),cari=el('input',o);cari.placeholder='Cari nama atau NIK (tampil maksimal 50)';
+const t=el('table',o);
+const gambar=()=>{t.textContent='';const h=el('tr',t);['NIK','Nama','L/P','Tempat lahir','Tgl lahir (2000-12-31)','RW','RT','Pekerjaan','Kepala KK',''].forEach(x=>el('th',h,x));
+const q=cari.value.toLowerCase();data.filter(r=>(r.nik+' '+r.nama).toLowerCase().includes(q)).slice(0,50).forEach(r=>{const tr=el('tr',t);K.forEach(k=>{const td=el('td',tr),i=el('input',td);if(k==='kk'){i.type='checkbox';i.checked=!!r.kk}else i.value=r[k]??'';i.onchange=()=>{r[k]=k==='kk'?i.checked:k==='rw'||k==='rt'?Number(i.value)||0:i.value.trim();ubah.add(r)}});
+const h2=el('button',el('td',tr),'Hapus');h2.onclick=()=>{if(h2.textContent==='Hapus')return h2.textContent='Yakin?';data.splice(data.indexOf(r),1);gambar()}})};
+cari.oninput=gambar;gambar();
+el('button',o,'+ Tambah penduduk').onclick=()=>{const r={nik:'',nama:'',jk:'L',tp:'',lhr:'',rw:1,rt:1,pk:'',kk:false};data.unshift(r);ubah.add(r);cari.value='';gambar()};
+const s=el('button',o,'Simpan');s.onclick=async()=>{if([...ubah].some(r=>data.includes(r)&&(!/^\d{16}$/.test(r.nik)||!r.nama)))return alert('NIK harus 16 digit dan nama wajib diisi.');s.disabled=true;
+try{await api({aksi:'simpan',sheet:'Penduduk',baris:data,versi:d.versi.Penduduk});sessionStorage.setItem('pgData',JSON.stringify((await api({aksi:'muat'})).data));location.reload()}catch(e){alert('Belum tersimpan: '+e.message);s.disabled=false}}}
+
+async function surat(){const o=layar('Jenis Surat & Format');const n=el('input',o),k=el('input',o),f=el('input',o);n.placeholder='Nama jenis surat';k.placeholder='Keterangan / syarat';f.type='file';f.accept='.pdf,.doc,.docx';
+const s=el('button',o,'Simpan jenis surat'),list=el('div',o);
+const simpan=async body=>{const j=await api(body);localStorage.setItem('pg_publik',JSON.stringify(j.data));isi(j.data.Jenis_Surat||[])};
+const isi=rows=>{list.textContent='';rows.forEach(r=>{const p=el('p',list,r[0]+(r[1]?' – '+r[1]:'')+' ');if(/^https:/.test(r[2])){const a=el('a',p,'Lihat format');a.href=r[2];a.target='_blank'}const h=el('button',p,'Hapus');h.onclick=()=>{if(h.textContent==='Hapus')return h.textContent='Yakin?';simpan({aksi:'hapusSurat',nama:r[0]}).catch(e=>alert(e.message))}})};
+s.onclick=async()=>{const x=f.files[0];if(!n.value.trim())return alert('Isi nama surat.');if(x&&x.size>5e6)return alert('File maksimal 5 MB.');s.disabled=true;s.textContent='Mengunggah…';
+try{const file=x&&await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({nama:x.name,tipe:x.type,b64:r.result.split(',')[1]});r.onerror=no;r.readAsDataURL(x)});await simpan({aksi:'tambahSurat',nama:n.value,ket:k.value,file:file});n.value=k.value=f.value=''}catch(e){alert('Gagal: '+e.message)}s.disabled=false;s.textContent='Simpan jenis surat'};
+isi((await(await fetch(API_URL+'?publik=1')).json()).data.Jenis_Surat||[])}
+
+tombol('v-kep','pe-kep','✏️ Edit Data Penduduk',penduduk);
+['v-sur','v-surat'].forEach((v,i)=>tombol(v,'pe-srt'+i,'➕ Jenis Surat & Format',surat));
+
+const sel=document.getElementById('szJenis');if(sel){const a=document.createElement('a');a.target='_blank';sel.after(a);sel.addEventListener('change',()=>{const r=(PUB.Jenis_Surat||[]).find(x=>x[0]===sel.value);const u=r&&/^https:/.test(r[2])?r[2]:'';a.textContent=u?'📄 Unduh format surat':'';if(u)a.href=u;else a.removeAttribute('href')})}})();
+</script>
+<script>
+/* kolom login selalu kosong dan tidak disimpan browser */
+(()=>{const u=document.getElementById('lgu');if(!u)return;const box=u.closest('form')||u.parentNode,pw=box.querySelector('input[type=password]');if(!pw)return;
+u.setAttribute('autocomplete','off');pw.setAttribute('autocomplete','new-password');
+if(window.CSS&&CSS.supports('-webkit-text-security','disc')){pw.type='text';pw.style.webkitTextSecurity='disc';pw.setAttribute('autocomplete','off');pw.setAttribute('autocapitalize','off');pw.spellcheck=false}
+const kosong=()=>{u.value='';pw.value=''};
+new IntersectionObserver(kosong).observe(u);
+addEventListener('pageshow',kosong);addEventListener('pagehide',kosong)})();
+</script>
 </body></html>
