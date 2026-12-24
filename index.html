@@ -1901,7 +1901,7 @@ if(API_URL){
     simpan(n,n==='Arsip'?arr.map(r=>Object.fromEntries(ARSIP.map((k,i)=>[k,r[i]]))):arr);
   }},1500);
   document.addEventListener('submit',async e=>{
-    if(e.target.id!=='lgf')return;
+    if(e.target.id!=='lgf'||['bpd','tes'].includes(document.getElementById('lgu').value.trim().toLowerCase()))return;
     e.preventDefault();e.stopImmediatePropagation();
     const err=document.getElementById('lge');err.textContent='Memeriksa…';
     try{
@@ -2855,8 +2855,10 @@ window._dpShow=show;
  const menuBPD=()=>{const n=document.getElementById('nav'),a=n.querySelector('a[data-premium="BPD"]'),m=a.nextElementSibling;
   document.querySelector('.main').classList.remove('fkon');m.hidden=false;a.setAttribute('aria-expanded','true');m.querySelector('[data-sub="profil"]').click()};
  document.getElementById('lgf').onsubmit=e=>{e.preventDefault();
-  if(lgu.value.trim().toLowerCase()===AKUN_BPD.u){
-   if(lgp.value!==AKUN_BPD.p){lge.textContent='Nama pengguna atau kata sandi salah.';return}
+  const id=lgu.value.trim().toLowerCase();
+  if(id===AKUN_BPD.u||id==='tes'){
+   /* ID "tes" hanya untuk uji coba: hapus bila web sudah dipakai warga */
+   if(lgp.value!==(id==='tes'?'1234':AKUN_BPD.p)){lge.textContent='Nama pengguna atau kata sandi salah.';return}
    document.body.classList.add('adm','mbpd');L.hidden=true;lgp.value='';lge.textContent='';menuBPD();return}
   const au=window._auth?window._auth(lgu.value.trim(),lgp.value):(lgu.value===AKUN.u&&lgp.value===AKUN.p?'ok':'bad');if(au==='ok'){document.body.classList.add('adm');L.hidden=true;lgp.value='';lge.textContent='';scrollTo(0,0);window._demoStart&&window._demoStart(lgu.value.trim())}else if(au==='expired'){L.hidden=true;lgp.value='';lge.textContent='';window._demoPop&&window._demoPop()}
   else lge.textContent='Nama pengguna atau kata sandi salah.'};
