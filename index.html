@@ -2560,7 +2560,10 @@ const PR=[
 [4,'Desa Tangguh Bencana & Siaga Banjir',5,12,20,12.5,60,'Berjalan','Kasi Pemerintahan','Relawan & Linmas',DD],
 [4,'Bantuan Darurat & Keadaan Mendesak',1,12,15,15,100,'Selesai','Kasi Kesejahteraan','Warga Terdampak',DD]
 ].map(r=>({b:r[0],n:r[1],m1:r[2],m2:r[3],a:r[4],r:r[5],p:r[6],s:r[7],pj:r[8],l:r[9],sd:r[10]}));
-const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],SC={'Selesai':['s','g'],'Berjalan':['b','b'],'Akan Dilaksanakan':['a','o']};
+
+if(PUB.Program_Desa&&PUB.Program_Desa.length){const N=v=>parseFloat(String(v).replace(',','.'))||0,K=(v,a,z)=>Math.min(z,Math.max(a,Math.round(N(v))));
+
+PR.splice(0,PR.length,...PUB.Program_Desa.filter(r=>r[1]).map(r=>[K(r[0],1,5)-1,r[1],K(r[2],1,12),K(r[3],1,12),N(r[4]),N(r[5]),K(r[6],0,100),['Selesai','Berjalan'].includes(r[7])?r[7]:'Akan Dilaksanakan',r[8],r[9],r[10]]).map(r=>({b:r[0],n:r[1],m1:r[2],m2:r[3],a:r[4],r:r[5],p:r[6],s:r[7],pj:r[8],l:r[9],sd:r[10]})));}const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],SC={'Selesai':['s','g'],'Berjalan':['b','b'],'Akan Dilaksanakan':['a','o']};
 const cm=new Date().getFullYear()===2026?new Date().getMonth()+1:12;
 let pf='Semua',pb=-1;
 
